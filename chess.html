@@ -10,33 +10,21 @@ body{
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   min-height:100vh;
   background:radial-gradient(ellipse at center,#5c3010 0%,#2a1200 100%);
-  color:#f0d9b5;
-  padding:20px;
+  color:#f0d9b5;padding:20px;
 }
-h1{font-size:1.8rem;letter-spacing:3px;margin-bottom:8px;text-shadow:1px 1px 4px #000}
+h1{font-size:1.8rem;letter-spacing:3px;margin-bottom:6px;text-shadow:1px 1px 4px #000}
+#mode-badge{font-size:.85rem;opacity:.7;margin-bottom:6px;letter-spacing:1px}
 #info-bar{font-size:1.1rem;margin-bottom:8px;height:1.4rem;text-align:center}
 #info-bar.check{color:#ff6b6b;font-weight:bold}
-.captured-row{
-  min-height:32px;font-size:22px;letter-spacing:2px;
-  margin:4px 0;text-align:center;width:640px;
-}
+.captured-row{min-height:32px;font-size:22px;letter-spacing:2px;margin:4px 0;text-align:center;width:640px}
 #board-wrapper{
-  border:10px solid #3d1a00;
-  border-radius:4px;
+  border:10px solid #3d1a00;border-radius:4px;
   box-shadow:0 0 30px #0008,inset 0 0 8px #0006;
 }
-#board{
-  display:grid;
-  grid-template-columns:repeat(8,80px);
-  grid-template-rows:repeat(8,80px);
-}
+#board{display:grid;grid-template-columns:repeat(8,80px);grid-template-rows:repeat(8,80px)}
 .cell{
-  width:80px;height:80px;
-  display:flex;align-items:center;justify-content:center;
-  font-size:58px;
-  cursor:pointer;
-  position:relative;
-  user-select:none;
+  width:80px;height:80px;display:flex;align-items:center;justify-content:center;
+  font-size:58px;cursor:pointer;position:relative;user-select:none;
 }
 .cell.light{background:#f0d9b5}
 .cell.dark{background:#b58863}
@@ -44,64 +32,81 @@ h1{font-size:1.8rem;letter-spacing:3px;margin-bottom:8px;text-shadow:1px 1px 4px
 .cell.check-king{background:#ff4444 !important}
 .cell.last-move{filter:brightness(1.25)}
 .dot::after{
-  content:'';
-  position:absolute;
-  width:26px;height:26px;
-  background:rgba(0,0,0,0.25);
-  border-radius:50%;
-  pointer-events:none;
+  content:'';position:absolute;width:26px;height:26px;
+  background:rgba(0,0,0,0.25);border-radius:50%;pointer-events:none;
 }
 .capture-ring::after{
-  content:'';
-  position:absolute;
-  width:76px;height:76px;
-  border-radius:50%;
-  border:6px solid rgba(0,0,0,0.25);
-  pointer-events:none;
+  content:'';position:absolute;width:76px;height:76px;
+  border-radius:50%;border:6px solid rgba(0,0,0,0.25);pointer-events:none;
 }
 .piece-w{color:#fff;text-shadow:0 0 3px #000,0 0 6px #000}
 .piece-b{color:#1a1a1a;text-shadow:0 0 3px #fff8,0 0 2px #fff4}
-#coords-col{
-  position:absolute;left:2px;top:2px;
-  font-size:10px;font-weight:bold;opacity:0.6;
-}
-.coord-label{font-size:11px;font-weight:bold;opacity:.55;pointer-events:none}
-
-#promotion-modal{
-  display:none;position:fixed;inset:0;
-  background:rgba(0,0,0,.7);
-  align-items:center;justify-content:center;
-  z-index:100;
-}
-#promotion-modal.active{display:flex}
-#promotion-box{
-  background:#3d1a00;border:3px solid #f0d9b5;border-radius:10px;
-  padding:20px;text-align:center;
-}
-#promotion-box p{margin-bottom:12px;font-size:1rem}
-#promotion-box button{
-  font-size:48px;background:none;border:2px solid transparent;
-  border-radius:6px;cursor:pointer;padding:4px 10px;margin:4px;
-  transition:border-color .15s;
-}
-#promotion-box button:hover{border-color:#f0d9b5}
-
-#restart{
-  margin-top:12px;padding:.5rem 2rem;font-size:1rem;
-  background:#8b4513;color:#f0d9b5;border:2px solid #f0d9b5;
-  border-radius:6px;cursor:pointer;transition:background .15s;
-}
-#restart:hover{background:#a0522d}
-
-#coords-wrap{position:relative}
 .file-labels,.rank-labels{display:flex;font-size:11px;opacity:.7;font-weight:bold}
 .file-labels{width:640px;justify-content:space-around;padding:2px 0}
 .rank-labels{flex-direction:column;position:absolute;left:-18px;top:0;height:640px;justify-content:space-around}
+
+/* Modals */
+.modal-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.75);
+  align-items:center;justify-content:center;z-index:100;
+}
+.modal-overlay.active{display:flex}
+.modal-box{
+  background:#3d1a00;border:3px solid #f0d9b5;border-radius:12px;
+  padding:28px 36px;text-align:center;
+}
+.modal-box h2{margin-bottom:20px;font-size:1.4rem;letter-spacing:2px}
+
+/* Mode select buttons */
+#mode-modal .modal-box button{
+  display:block;width:220px;margin:10px auto;padding:12px 0;
+  font-size:1.1rem;background:#5c2e00;color:#f0d9b5;
+  border:2px solid #f0d9b5;border-radius:8px;cursor:pointer;transition:background .15s;
+}
+#mode-modal .modal-box button:hover{background:#7a3e00}
+
+/* Promotion */
+#promotion-box p{margin-bottom:12px;font-size:1rem}
+#promotion-box button{
+  font-size:48px;background:none;border:2px solid transparent;
+  border-radius:6px;cursor:pointer;padding:4px 10px;margin:4px;transition:border-color .15s;
+}
+#promotion-box button:hover{border-color:#f0d9b5}
+
+/* Button row */
+#btn-row{display:flex;gap:12px;margin-top:12px}
+#btn-row button{
+  padding:.5rem 1.6rem;font-size:1rem;
+  background:#8b4513;color:#f0d9b5;border:2px solid #f0d9b5;
+  border-radius:6px;cursor:pointer;transition:background .15s,opacity .15s;
+}
+#btn-row button:hover:not(:disabled){background:#a0522d}
+#btn-row button:disabled{opacity:.35;cursor:not-allowed}
 </style>
 </head>
 <body>
+
+<!-- Mode Select -->
+<div id="mode-modal" class="modal-overlay active">
+  <div class="modal-box">
+    <h2>Spielmodus wählen</h2>
+    <button onclick="startMode('2p')">👥 Zwei Spieler</button>
+    <button onclick="startMode('bot')">🤖 Gegen Bot (Schwarz)</button>
+  </div>
+</div>
+
+<!-- Promotion -->
+<div id="promotion-modal" class="modal-overlay">
+  <div class="modal-box" id="promotion-box">
+    <p>Bauer umwandeln:</p>
+    <div id="promotion-choices"></div>
+  </div>
+</div>
+
 <h1>Schach</h1>
-<div id="info-bar">Weiß ist am Zug</div>
+<div id="mode-badge"></div>
+<div id="info-bar"></div>
 <div class="captured-row" id="captured-black"></div>
 <div style="position:relative">
   <div class="rank-labels" id="rank-labels"></div>
@@ -109,59 +114,140 @@ h1{font-size:1.8rem;letter-spacing:3px;margin-bottom:8px;text-shadow:1px 1px 4px
 </div>
 <div class="file-labels" id="file-labels"></div>
 <div class="captured-row" id="captured-white"></div>
-<button id="restart">Neustart</button>
-
-<div id="promotion-modal">
-  <div id="promotion-box">
-    <p>Bauer umwandeln:</p>
-    <div id="promotion-choices"></div>
-  </div>
+<div id="btn-row">
+  <button id="btn-undo" onclick="undoMove()">↩ Zurücknehmen</button>
+  <button id="btn-restart" onclick="showModeSelect()">⟳ Neustart</button>
 </div>
 
 <script>
+// ─── Constants ───────────────────────────────────────────────────────────────
 const PIECES = {
   wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',
   bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'
 };
+const PIECE_VAL = {p:100,n:320,b:330,r:500,q:900,k:20000};
 
-let board, state;
+// Positional tables (indexed [row][col] from black's view; flip row for white)
+const POS = {
+  p:[[0,0,0,0,0,0,0,0],[5,5,5,5,5,5,5,5],[1,1,2,3,3,2,1,1],
+     [0,0,1,3,3,1,0,0],[0,0,0,2,2,0,0,0],[0,-1,-1,0,0,-1,-1,0],
+     [0,1,1,-2,-2,1,1,0],[0,0,0,0,0,0,0,0]],
+  n:[[-5,-4,-3,-3,-3,-3,-4,-5],[-4,-2,0,1,1,0,-2,-4],[-3,0,1,2,2,1,0,-3],
+     [-3,1,2,3,3,2,1,-3],[-3,0,2,3,3,2,0,-3],[-3,1,1,2,2,1,1,-3],
+     [-4,-2,0,0,0,0,-2,-4],[-5,-4,-3,-3,-3,-3,-4,-5]],
+  b:[[-2,-1,-1,-1,-1,-1,-1,-2],[-1,0,0,0,0,0,0,-1],[-1,0,1,1,1,1,0,-1],
+     [-1,1,1,1,1,1,1,-1],[-1,0,1,1,1,1,0,-1],[-1,1,1,1,1,1,1,-1],
+     [-1,1,0,0,0,0,1,-1],[-2,-1,-1,-1,-1,-1,-1,-2]]
+};
+
+// ─── State ───────────────────────────────────────────────────────────────────
+let board, state, history, gameMode, botThinking, botTimer;
 
 function newBoard(){
   const b = Array.from({length:8},()=>Array(8).fill(null));
   const order = ['r','n','b','q','k','b','n','r'];
   for(let c=0;c<8;c++){
-    b[0][c]={t:order[c],c:'b'};
-    b[1][c]={t:'p',c:'b'};
-    b[6][c]={t:'p',c:'w'};
-    b[7][c]={t:order[c],c:'w'};
+    b[0][c]={t:order[c],c:'b'};b[1][c]={t:'p',c:'b'};
+    b[6][c]={t:'p',c:'w'};b[7][c]={t:order[c],c:'w'};
   }
   return b;
 }
 
+function startMode(mode){
+  gameMode = mode;
+  document.getElementById('mode-modal').classList.remove('active');
+  document.getElementById('mode-badge').textContent =
+    mode==='bot' ? '🤖 Spieler (Weiß) vs Bot (Schwarz)' : '👥 Zwei Spieler';
+  initGame();
+}
+
+function showModeSelect(){
+  if(botTimer){clearTimeout(botTimer);botTimer=null;}
+  document.getElementById('mode-modal').classList.add('active');
+}
+
 function initGame(){
+  if(botTimer){clearTimeout(botTimer);botTimer=null;}
   board = newBoard();
+  history = [];
+  botThinking = false;
   state = {
-    turn:'w',
-    selected:null,
-    legalMoves:[],
-    enPassant:null,
-    castling:{wK:true,wQ:true,bK:true,bQ:true},
-    status:'playing',
-    promotion:null,
-    captured:{w:[],b:[]},
-    lastMove:null
+    turn:'w', selected:null, legalMoves:[],
+    enPassant:null, castling:{wK:true,wQ:true,bK:true,bQ:true},
+    status:'playing', promotion:null,
+    captured:{w:[],b:[]}, lastMove:null
   };
+  updateButtons();
   renderBoard();
   updateInfo();
 }
 
-function cloneBoard(b){return b.map(r=>r.map(c=>c?{...c}:null))}
+// ─── History / Undo ──────────────────────────────────────────────────────────
+function saveSnapshot(){
+  history.push({
+    board: cloneBoard(board),
+    turn: state.turn,
+    enPassant: state.enPassant ? {...state.enPassant} : null,
+    castling: {...state.castling},
+    status: state.status,
+    captured: {w:[...state.captured.w], b:[...state.captured.b]},
+    lastMove: state.lastMove ? {...state.lastMove} : null
+  });
+}
 
+function restoreSnapshot(snap){
+  board = snap.board;
+  state.turn = snap.turn;
+  state.enPassant = snap.enPassant;
+  state.castling = snap.castling;
+  state.status = snap.status;
+  state.captured = snap.captured;
+  state.lastMove = snap.lastMove;
+  state.selected = null;
+  state.legalMoves = [];
+  state.promotion = null;
+  updateButtons();
+  renderBoard();
+  updateInfo();
+}
+
+function undoMove(){
+  if(botTimer){clearTimeout(botTimer);botTimer=null;}
+  botThinking = false;
+  if(history.length === 0) return;
+  if(gameMode === 'bot' && history.length >= 2){
+    history.pop();                   // discard bot's snapshot
+    restoreSnapshot(history.pop()); // restore before player's move
+  } else {
+    restoreSnapshot(history.pop());
+  }
+}
+
+function updateButtons(){
+  const undoBtn = document.getElementById('btn-undo');
+  undoBtn.disabled = history.length === 0 || botThinking;
+}
+
+// ─── Board helpers ────────────────────────────────────────────────────────────
+function cloneBoard(b){return b.map(r=>r.map(c=>c?{...c}:null))}
 function inBounds(r,c){return r>=0&&r<8&&c>=0&&c<8}
 
+function applyMove(b,fr,fc,tr,tc,st){
+  const p=b[fr][fc];
+  if(p.t==='p'&&fc!==tc&&!b[tr][tc]) b[fr][tc]=null; // en passant
+  if(p.t==='k'&&Math.abs(tc-fc)===2){                  // castling rook
+    if(tc===6){b[fr][5]=b[fr][7];b[fr][7]=null;}
+    else{b[fr][3]=b[fr][0];b[fr][0]=null;}
+  }
+  b[tr][tc]=b[fr][fc];
+  b[fr][fc]=null;
+  if(b[tr][tc]&&b[tr][tc].t==='p'&&(tr===0||tr===7)) // auto-promote (for simulation)
+    b[tr][tc]={t:'q',c:b[tr][tc].c};
+}
+
+// ─── Move generation ─────────────────────────────────────────────────────────
 function getRawMoves(b,r,c,st){
-  const p=b[r][c];
-  if(!p)return[];
+  const p=b[r][c];if(!p)return[];
   const moves=[];
   const add=(nr,nc)=>{if(inBounds(nr,nc))moves.push({r:nr,c:nc})};
   const slide=(dr,dc)=>{
@@ -172,198 +258,147 @@ function getRawMoves(b,r,c,st){
     }
   };
   if(p.t==='p'){
-    const dir=p.c==='w'?-1:1;
-    const startRow=p.c==='w'?6:1;
+    const dir=p.c==='w'?-1:1,sRow=p.c==='w'?6:1;
     if(inBounds(r+dir,c)&&!b[r+dir][c]){
       add(r+dir,c);
-      if(r===startRow&&!b[r+2*dir][c])add(r+2*dir,c);
+      if(r===sRow&&!b[r+2*dir][c])add(r+2*dir,c);
     }
-    for(const dc of[-1,1]){
-      if(inBounds(r+dir,c+dc)){
-        if(b[r+dir][c+dc]&&b[r+dir][c+dc].c!==p.c)add(r+dir,c+dc);
-        if(st.enPassant&&st.enPassant.r===r+dir&&st.enPassant.c===c+dc)add(r+dir,c+dc);
-      }
+    for(const dc of[-1,1]) if(inBounds(r+dir,c+dc)){
+      if(b[r+dir][c+dc]&&b[r+dir][c+dc].c!==p.c) add(r+dir,c+dc);
+      if(st.enPassant&&st.enPassant.r===r+dir&&st.enPassant.c===c+dc) add(r+dir,c+dc);
     }
   } else if(p.t==='n'){
     for(const[dr,dc] of[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]){
       const nr=r+dr,nc=c+dc;
       if(inBounds(nr,nc)&&(!b[nr][nc]||b[nr][nc].c!==p.c))add(nr,nc);
     }
-  } else if(p.t==='b'){
-    for(const[dr,dc] of[[-1,-1],[-1,1],[1,-1],[1,1]])slide(dr,dc);
-  } else if(p.t==='r'){
-    for(const[dr,dc] of[[-1,0],[1,0],[0,-1],[0,1]])slide(dr,dc);
-  } else if(p.t==='q'){
-    for(const[dr,dc] of[[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]])slide(dr,dc);
+  } else if(p.t==='b'){ for(const[dr,dc] of[[-1,-1],[-1,1],[1,-1],[1,1]])slide(dr,dc);
+  } else if(p.t==='r'){ for(const[dr,dc] of[[-1,0],[1,0],[0,-1],[0,1]])slide(dr,dc);
+  } else if(p.t==='q'){ for(const[dr,dc] of[[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]])slide(dr,dc);
   } else if(p.t==='k'){
     for(const[dr,dc] of[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]]){
       const nr=r+dr,nc=c+dc;
       if(inBounds(nr,nc)&&(!b[nr][nc]||b[nr][nc].c!==p.c))add(nr,nc);
     }
-    // Rochade
     const row=p.c==='w'?7:0;
+    const opp=p.c==='w'?'b':'w';
     if(r===row&&c===4){
-      if(p.c==='w'&&st.castling.wK&&!b[row][5]&&!b[row][6]&&
-         !isAttackedOn(b,row,4,p.c==='w'?'b':'w')&&!isAttackedOn(b,row,5,p.c==='w'?'b':'w')&&!isAttackedOn(b,row,6,p.c==='w'?'b':'w'))
-        add(row,6);
-      if(p.c==='w'&&st.castling.wQ&&!b[row][3]&&!b[row][2]&&!b[row][1]&&
-         !isAttackedOn(b,row,4,p.c==='w'?'b':'w')&&!isAttackedOn(b,row,3,p.c==='w'?'b':'w')&&!isAttackedOn(b,row,2,p.c==='w'?'b':'w'))
-        add(row,2);
-      if(p.c==='b'&&st.castling.bK&&!b[row][5]&&!b[row][6]&&
-         !isAttackedOn(b,row,4,'w')&&!isAttackedOn(b,row,5,'w')&&!isAttackedOn(b,row,6,'w'))
-        add(row,6);
-      if(p.c==='b'&&st.castling.bQ&&!b[row][3]&&!b[row][2]&&!b[row][1]&&
-         !isAttackedOn(b,row,4,'w')&&!isAttackedOn(b,row,3,'w')&&!isAttackedOn(b,row,2,'w'))
-        add(row,2);
+      const cK=p.c==='w'?st.castling.wK:st.castling.bK;
+      const cQ=p.c==='w'?st.castling.wQ:st.castling.bQ;
+      if(cK&&!b[row][5]&&!b[row][6]&&
+         !isAttackedOn(b,row,4,opp)&&!isAttackedOn(b,row,5,opp)&&!isAttackedOn(b,row,6,opp))add(row,6);
+      if(cQ&&!b[row][3]&&!b[row][2]&&!b[row][1]&&
+         !isAttackedOn(b,row,4,opp)&&!isAttackedOn(b,row,3,opp)&&!isAttackedOn(b,row,2,opp))add(row,2);
     }
   }
   return moves;
 }
 
 function isAttackedOn(b,r,c,byColor){
-  for(let rr=0;rr<8;rr++)for(let cc=0;cc<8;cc++){
-    const p=b[rr][cc];
-    if(!p||p.c!==byColor)continue;
-    const fakeState={enPassant:null,castling:{wK:false,wQ:false,bK:false,bQ:false}};
-    const moves=getRawMoves(b,rr,cc,fakeState);
-    if(moves.some(m=>m.r===r&&m.c===c))return true;
+  const fs={enPassant:null,castling:{wK:false,wQ:false,bK:false,bQ:false}};
+  for(let rr=0;rr<8;rr++) for(let cc=0;cc<8;cc++){
+    const p=b[rr][cc];if(!p||p.c!==byColor)continue;
+    if(getRawMoves(b,rr,cc,fs).some(m=>m.r===r&&m.c===c))return true;
   }
   return false;
 }
 
 function isInCheck(b,color){
-  let kr=-1,kc=-1;
-  for(let r=0;r<8;r++)for(let c=0;c<8;c++)
-    if(b[r][c]&&b[r][c].t==='k'&&b[r][c].c===color){kr=r;kc=c;}
-  return isAttackedOn(b,kr,kc,color==='w'?'b':'w');
+  for(let r=0;r<8;r++) for(let c=0;c<8;c++)
+    if(b[r][c]&&b[r][c].t==='k'&&b[r][c].c===color)
+      return isAttackedOn(b,r,c,color==='w'?'b':'w');
+  return false;
 }
 
-function getLegalMoves(r,c){
-  const moves=getRawMoves(board,r,c,state);
-  return moves.filter(m=>{
-    const nb=cloneBoard(board);
-    applyMove(nb,r,c,m.r,m.c,state);
+function legalOf(r,c){
+  return getRawMoves(board,r,c,state).filter(m=>{
+    const nb=cloneBoard(board);applyMove(nb,r,c,m.r,m.c,state);
     return !isInCheck(nb,board[r][c].c);
   });
 }
 
-function applyMove(b,fr,fc,tr,tc,st){
-  const p=b[fr][fc];
-  // en passant capture
-  if(p.t==='p'&&fc!==tc&&!b[tr][tc]){
-    b[fr][tc]=null;
-  }
-  // castling rook
-  if(p.t==='k'&&Math.abs(tc-fc)===2){
-    const row=fr;
-    if(tc===6){b[row][5]=b[row][7];b[row][7]=null;}
-    else{b[row][3]=b[row][0];b[row][0]=null;}
-  }
-  b[tr][tc]=b[fr][fc];
-  b[fr][fc]=null;
-}
-
-function makeMove(fr,fc,tr,tc){
-  const p=board[fr][fc];
-  const captured=board[tr][tc];
-
-  // en passant capture piece
-  let epCapture=null;
-  if(p.t==='p'&&fc!==tc&&!board[tr][tc]){
-    epCapture=board[fr][tc];
-    board[fr][tc]=null;
-  }
-
-  // castling rook move
-  if(p.t==='k'&&Math.abs(tc-fc)===2){
-    const row=fr;
-    if(tc===6){board[row][5]=board[row][7];board[row][7]=null;}
-    else{board[row][3]=board[row][0];board[row][0]=null;}
-  }
-
-  // update castling rights
-  if(p.t==='k'){
-    if(p.c==='w'){state.castling.wK=false;state.castling.wQ=false;}
-    else{state.castling.bK=false;state.castling.bQ=false;}
-  }
-  if(p.t==='r'){
-    if(fr===7&&fc===7)state.castling.wK=false;
-    if(fr===7&&fc===0)state.castling.wQ=false;
-    if(fr===0&&fc===7)state.castling.bK=false;
-    if(fr===0&&fc===0)state.castling.bQ=false;
-  }
-
-  // en passant target
-  state.enPassant = (p.t==='p'&&Math.abs(tr-fr)===2)
-    ? {r:(fr+tr)/2,c:fc} : null;
-
-  board[tr][tc]=p;
-  board[fr][fc]=null;
-
-  const cap = captured || epCapture;
-  if(cap) state.captured[p.c].push(cap.t);
-
-  state.lastMove={fr,fc,tr,tc};
-
-  // pawn promotion
-  if(p.t==='p'&&(tr===0||tr===7)){
-    state.promotion={r:tr,c:tc,color:p.c};
-    showPromotion(p.c);
-    return;
-  }
-
-  afterMove();
-}
-
-function afterMove(){
-  state.selected=null;
-  state.legalMoves=[];
-  state.turn=state.turn==='w'?'b':'w';
-  const opp=state.turn;
-  const inChk=isInCheck(board,opp);
-  const hasLegal=hasAnyLegal(opp);
-  if(!hasLegal){
-    state.status=inChk?'checkmate':'stalemate';
-  } else {
-    state.status=inChk?'check':'playing';
-  }
-  renderBoard();
-  updateInfo();
-}
-
 function hasAnyLegal(color){
-  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+  for(let r=0;r<8;r++) for(let c=0;c<8;c++){
     if(board[r][c]&&board[r][c].c===color){
-      if(getLegalMovesFor(r,c,color).length>0)return true;
+      const ms=getRawMoves(board,r,c,state).filter(m=>{
+        const nb=cloneBoard(board);applyMove(nb,r,c,m.r,m.c,state);
+        return !isInCheck(nb,color);
+      });
+      if(ms.length>0)return true;
     }
   }
   return false;
 }
 
-function getLegalMovesFor(r,c,color){
-  const moves=getRawMoves(board,r,c,state);
-  return moves.filter(m=>{
-    const nb=cloneBoard(board);
-    applyMove(nb,r,c,m.r,m.c,state);
-    return !isInCheck(nb,color);
-  });
+// ─── Move execution ───────────────────────────────────────────────────────────
+function makeMove(fr,fc,tr,tc,autoPromo=null){
+  saveSnapshot();
+  const p=board[fr][fc];
+  const captured=board[tr][tc];
+  let epCap=null;
+
+  if(p.t==='p'&&fc!==tc&&!board[tr][tc]){epCap=board[fr][tc];board[fr][tc]=null;}
+  if(p.t==='k'&&Math.abs(tc-fc)===2){
+    if(tc===6){board[fr][5]=board[fr][7];board[fr][7]=null;}
+    else{board[fr][3]=board[fr][0];board[fr][0]=null;}
+  }
+  if(p.t==='k'){
+    if(p.c==='w'){state.castling.wK=false;state.castling.wQ=false;}
+    else{state.castling.bK=false;state.castling.bQ=false;}
+  }
+  if(p.t==='r'){
+    if(fr===7&&fc===7)state.castling.wK=false;if(fr===7&&fc===0)state.castling.wQ=false;
+    if(fr===0&&fc===7)state.castling.bK=false;if(fr===0&&fc===0)state.castling.bQ=false;
+  }
+  state.enPassant=(p.t==='p'&&Math.abs(tr-fr)===2)?{r:(fr+tr)/2,c:fc}:null;
+  board[tr][tc]=p;board[fr][fc]=null;
+  const cap=captured||epCap;if(cap)state.captured[p.c].push(cap.t);
+  state.lastMove={fr,fc,tr,tc};
+
+  if(p.t==='p'&&(tr===0||tr===7)){
+    if(autoPromo){
+      board[tr][tc]={t:autoPromo,c:p.c};
+      afterMove();
+    } else {
+      state.promotion={r:tr,c:tc,color:p.c};
+      showPromotion(p.c);
+    }
+    return;
+  }
+  afterMove();
 }
 
+function afterMove(){
+  state.selected=null;state.legalMoves=[];
+  state.turn=state.turn==='w'?'b':'w';
+  const opp=state.turn;
+  const chk=isInCheck(board,opp), legal=hasAnyLegal(opp);
+  state.status=!legal?(chk?'checkmate':'stalemate'):(chk?'check':'playing');
+  updateButtons();
+  renderBoard();
+  updateInfo();
+  if(gameMode==='bot'&&state.turn==='b'&&state.status==='playing'){
+    botThinking=true;
+    updateButtons();
+    document.getElementById('info-bar').textContent='Bot denkt...';
+    botTimer=setTimeout(()=>{botThinking=false;botMove();},400);
+  }
+}
+
+// ─── Promotion ────────────────────────────────────────────────────────────────
 function showPromotion(color){
-  const types = color==='w'
-    ? [{t:'q',s:'♕'},{t:'r',s:'♖'},{t:'b',s:'♗'},{t:'n',s:'♘'}]
-    : [{t:'q',s:'♛'},{t:'r',s:'♜'},{t:'b',s:'♝'},{t:'n',s:'♞'}];
-  const box=document.getElementById('promotion-choices');
-  box.innerHTML='';
+  const types=color==='w'
+    ?[{t:'q',s:'♕'},{t:'r',s:'♖'},{t:'b',s:'♗'},{t:'n',s:'♘'}]
+    :[{t:'q',s:'♛'},{t:'r',s:'♜'},{t:'b',s:'♝'},{t:'n',s:'♞'}];
+  const box=document.getElementById('promotion-choices');box.innerHTML='';
   types.forEach(({t,s})=>{
     const btn=document.createElement('button');
     btn.textContent=s;
     btn.style.color=color==='w'?'#fff':'#1a1a1a';
     btn.style.textShadow=color==='w'?'0 0 4px #000':'0 0 4px #fff';
     btn.onclick=()=>{
-      const {r,c,color:clr}=state.promotion;
-      board[r][c]={t,c:clr};
-      state.promotion=null;
+      const{r,c,color:clr}=state.promotion;
+      board[r][c]={t,c:clr};state.promotion=null;
       document.getElementById('promotion-modal').classList.remove('active');
       afterMove();
     };
@@ -372,106 +407,140 @@ function showPromotion(color){
   document.getElementById('promotion-modal').classList.add('active');
 }
 
+// ─── Click handler ────────────────────────────────────────────────────────────
 function handleClick(r,c){
-  if(state.promotion)return;
+  if(state.promotion||botThinking)return;
   if(['checkmate','stalemate'].includes(state.status))return;
+  if(gameMode==='bot'&&state.turn==='b')return;
 
-  const isLegal=state.legalMoves.some(m=>m.r===r&&m.c===c);
-  if(isLegal){
-    makeMove(state.selected.r,state.selected.c,r,c);
-    return;
+  if(state.legalMoves.some(m=>m.r===r&&m.c===c)){
+    makeMove(state.selected.r,state.selected.c,r,c);return;
   }
   const p=board[r][c];
   if(p&&p.c===state.turn){
-    state.selected={r,c};
-    state.legalMoves=getLegalMoves(r,c);
+    state.selected={r,c};state.legalMoves=legalOf(r,c);
   } else {
-    state.selected=null;
-    state.legalMoves=[];
+    state.selected=null;state.legalMoves=[];
   }
   renderBoard();
 }
 
+// ─── UI ───────────────────────────────────────────────────────────────────────
 function updateInfo(){
-  const el=document.getElementById('info-bar');
-  el.className='';
+  const el=document.getElementById('info-bar');el.className='';
   if(state.status==='checkmate'){
-    const winner=state.turn==='w'?'Schwarz':'Weiß';
-    el.textContent=`Schachmatt! ${winner} gewinnt!`;
-    el.className='check';
+    el.textContent=`Schachmatt! ${state.turn==='w'?'Schwarz':'Weiß'} gewinnt!`;el.className='check';
   } else if(state.status==='stalemate'){
     el.textContent='Patt — Unentschieden!';
   } else if(state.status==='check'){
-    const cur=state.turn==='w'?'Weiß':'Schwarz';
-    el.textContent=`${cur} steht im Schach!`;
-    el.className='check';
+    el.textContent=`${state.turn==='w'?'Weiß':'Schwarz'} steht im Schach!`;el.className='check';
   } else {
-    el.textContent=`${state.turn==='w'?'Weiß':'Schwarz'} ist am Zug`;
+    const who=gameMode==='bot'
+      ?(state.turn==='w'?'Dein Zug (Weiß)':'Bot am Zug (Schwarz)')
+      :(state.turn==='w'?'Weiß':'Schwarz')+' ist am Zug';
+    el.textContent=who;
   }
-
-  const capSymbols={p:'♟',r:'♜',n:'♞',b:'♝',q:'♛',k:'♚'};
-  document.getElementById('captured-black').textContent=
-    state.captured.w.map(t=>capSymbols[t]).join('');
-  document.getElementById('captured-white').textContent=
-    state.captured.b.map(t=>capSymbols[t]).join('');
+  const sym={p:'♟',r:'♜',n:'♞',b:'♝',q:'♛',k:'♚'};
+  document.getElementById('captured-black').textContent=state.captured.w.map(t=>sym[t]).join('');
+  document.getElementById('captured-white').textContent=state.captured.b.map(t=>sym[t]).join('');
 }
 
 function renderBoard(){
-  const boardEl=document.getElementById('board');
-  boardEl.innerHTML='';
+  const el=document.getElementById('board');el.innerHTML='';
   const lmSet=new Set(state.legalMoves.map(m=>m.r+','+m.c));
-  for(let r=0;r<8;r++){
-    for(let c=0;c<8;c++){
-      const cell=document.createElement('div');
-      cell.className='cell '+((r+c)%2===0?'light':'dark');
-      cell.dataset.r=r;cell.dataset.c=c;
-
-      // last move highlight
-      if(state.lastMove){
-        const lm=state.lastMove;
-        if((r===lm.fr&&c===lm.fc)||(r===lm.tr&&c===lm.tc))
-          cell.classList.add('last-move');
-      }
-
-      // selected
-      if(state.selected&&state.selected.r===r&&state.selected.c===c)
-        cell.classList.add('selected');
-
-      // king in check
-      const p=board[r][c];
-      if(p&&p.t==='k'&&state.status!=='playing'&&state.status!=='stalemate'&&p.c===state.turn)
-        cell.classList.add('check-king');
-
-      // legal move indicators
-      if(lmSet.has(r+','+c)){
-        cell.classList.add(board[r][c]?'capture-ring':'dot');
-      }
-
-      // piece
-      if(p){
-        const span=document.createElement('span');
-        span.textContent=PIECES[p.c+p.t];
-        span.className='piece-'+p.c;
-        cell.appendChild(span);
-      }
-
-      cell.addEventListener('click',()=>handleClick(r,c));
-      boardEl.appendChild(cell);
-    }
+  for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+    const cell=document.createElement('div');
+    cell.className='cell '+((r+c)%2===0?'light':'dark');
+    if(state.lastMove){const l=state.lastMove;if((r===l.fr&&c===l.fc)||(r===l.tr&&c===l.tc))cell.classList.add('last-move');}
+    if(state.selected&&state.selected.r===r&&state.selected.c===c)cell.classList.add('selected');
+    const p=board[r][c];
+    if(p&&p.t==='k'&&state.status==='check'&&p.c===state.turn)cell.classList.add('check-king');
+    if(lmSet.has(r+','+c))cell.classList.add(board[r][c]?'capture-ring':'dot');
+    if(p){const sp=document.createElement('span');sp.textContent=PIECES[p.c+p.t];sp.className='piece-'+p.c;cell.appendChild(sp);}
+    cell.addEventListener('click',()=>handleClick(r,c));
+    el.appendChild(cell);
   }
 }
 
-function buildLabels(){
-  const files=['a','b','c','d','e','f','g','h'];
-  const fl=document.getElementById('file-labels');
-  files.forEach(f=>{const s=document.createElement('span');s.textContent=f;fl.appendChild(s);});
-  const rl=document.getElementById('rank-labels');
-  for(let i=8;i>=1;i--){const s=document.createElement('span');s.textContent=i;rl.appendChild(s);}
+// ─── Bot (Minimax, depth 3) ───────────────────────────────────────────────────
+function evaluate(b){
+  let score=0;
+  for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+    const p=b[r][c];if(!p)continue;
+    const val=PIECE_VAL[p.t]||0;
+    const tr=p.c==='b'?r:7-r;
+    const pos=(POS[p.t]?POS[p.t][tr][c]:0);
+    score+=p.c==='b'?(val+pos):-(val+pos);
+  }
+  return score;
 }
 
-document.getElementById('restart').addEventListener('click',initGame);
+function getMovesForBot(b,color,st){
+  const res=[];
+  for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+    if(!b[r][c]||b[r][c].c!==color)continue;
+    for(const m of getRawMoves(b,r,c,st)){
+      const nb=cloneBoard(b);applyMove(nb,r,c,m.r,m.c,st);
+      if(isInCheck(nb,color))continue;
+      const p=b[r][c];
+      const newC={...st.castling};
+      if(p.t==='k'){if(p.c==='w'){newC.wK=false;newC.wQ=false;}else{newC.bK=false;newC.bQ=false;}}
+      if(p.t==='r'){if(r===7&&c===7)newC.wK=false;if(r===7&&c===0)newC.wQ=false;if(r===0&&c===7)newC.bK=false;if(r===0&&c===0)newC.bQ=false;}
+      const newEP=(p.t==='p'&&Math.abs(m.r-r)===2)?{r:(r+m.r)/2,c}:null;
+      res.push({fr:r,fc:c,tr:m.r,tc:m.c,board:nb,st:{enPassant:newEP,castling:newC}});
+    }
+  }
+  // order: captures first
+  res.sort((a,b)=>(b.board[a.tr]?1:0)-(a.board[a.tr]?1:0));
+  return res;
+}
+
+function minimax(b,st,depth,alpha,beta,isMax){
+  if(depth===0)return evaluate(b);
+  const color=isMax?'b':'w';
+  const moves=getMovesForBot(b,color,st);
+  if(moves.length===0)return isInCheck(b,color)?(isMax?-50000:50000):0;
+  if(isMax){
+    let best=-Infinity;
+    for(const m of moves){
+      best=Math.max(best,minimax(m.board,m.st,depth-1,alpha,beta,false));
+      alpha=Math.max(alpha,best);if(beta<=alpha)break;
+    }
+    return best;
+  } else {
+    let best=Infinity;
+    for(const m of moves){
+      best=Math.min(best,minimax(m.board,m.st,depth-1,alpha,beta,true));
+      beta=Math.min(beta,best);if(beta<=alpha)break;
+    }
+    return best;
+  }
+}
+
+function botMove(){
+  const stSnap={enPassant:state.enPassant?{...state.enPassant}:null,castling:{...state.castling}};
+  const moves=getMovesForBot(board,'b',stSnap);
+  if(moves.length===0)return;
+  let best=-Infinity,bestM=moves[0];
+  for(const m of moves){
+    const val=minimax(m.board,m.st,2,-Infinity,Infinity,false);
+    if(val>best){best=val;bestM=m;}
+  }
+  makeMove(bestM.fr,bestM.fc,bestM.tr,bestM.tc,'q');
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+function buildLabels(){
+  ['a','b','c','d','e','f','g','h'].forEach(f=>{
+    const s=document.createElement('span');s.textContent=f;
+    document.getElementById('file-labels').appendChild(s);
+  });
+  for(let i=8;i>=1;i--){
+    const s=document.createElement('span');s.textContent=i;
+    document.getElementById('rank-labels').appendChild(s);
+  }
+}
 buildLabels();
-initGame();
 </script>
 </body>
 </html>
