@@ -16,7 +16,8 @@ h1{font-size:1.8rem;letter-spacing:3px;margin-bottom:6px;text-shadow:1px 1px 4px
 #mode-badge{font-size:.85rem;opacity:.7;margin-bottom:6px;letter-spacing:1px}
 #info-bar{font-size:1.1rem;margin-bottom:8px;height:1.4rem;text-align:center}
 #info-bar.check{color:#ff6b6b;font-weight:bold}
-.captured-row{min-height:32px;font-size:22px;letter-spacing:2px;margin:4px 0;text-align:center;width:640px}
+.captured-row{min-height:36px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;margin:4px 0;width:640px}
+.cap-piece{width:28px;height:28px;background-image:url('https://raw.githubusercontent.com/JohanBruns/claudetest1/master/ChessPiecesArray.png');background-size:168px 56px;background-repeat:no-repeat;display:inline-block;}
 #board-wrapper{
   border:10px solid #3d1a00;border-radius:4px;
   box-shadow:0 0 30px #0008,inset 0 0 8px #0006;
@@ -24,7 +25,7 @@ h1{font-size:1.8rem;letter-spacing:3px;margin-bottom:6px;text-shadow:1px 1px 4px
 #board{display:grid;grid-template-columns:repeat(8,80px);grid-template-rows:repeat(8,80px)}
 .cell{
   width:80px;height:80px;display:flex;align-items:center;justify-content:center;
-  font-size:58px;cursor:pointer;position:relative;user-select:none;
+  cursor:pointer;position:relative;user-select:none;
 }
 .cell.light{background:#f0d9b5}
 .cell.dark{background:#b58863}
@@ -39,8 +40,30 @@ h1{font-size:1.8rem;letter-spacing:3px;margin-bottom:6px;text-shadow:1px 1px 4px
   content:'';position:absolute;width:76px;height:76px;
   border-radius:50%;border:6px solid rgba(0,0,0,0.25);pointer-events:none;
 }
-.piece-w{color:#fff;text-shadow:0 0 3px #000,0 0 6px #000}
-.piece-b{color:#1a1a1a;text-shadow:0 0 3px #fff8,0 0 2px #fff4}
+/* Chess piece sprites – 360×120px sheet, 6 cols × 2 rows, each cell 60px */
+/* Row 0 = black pieces, Row 1 = white pieces                               */
+/* Col order: Queen(0) King(1) Rook(2) Knight(3) Bishop(4) Pawn(5)          */
+.piece{
+  width:72px;height:72px;
+  background-image:url('https://raw.githubusercontent.com/JohanBruns/claudetest1/master/ChessPiecesArray.png');
+  background-size:432px 144px;
+  background-repeat:no-repeat;
+  pointer-events:none;
+}
+/* Black pieces (row 0) */
+.piece-bq{background-position:0 0}
+.piece-bk{background-position:-72px 0}
+.piece-br{background-position:-144px 0}
+.piece-bn{background-position:-216px 0}
+.piece-bb{background-position:-288px 0}
+.piece-bp{background-position:-360px 0}
+/* White pieces (row 1) */
+.piece-wq{background-position:0 -72px}
+.piece-wk{background-position:-72px -72px}
+.piece-wr{background-position:-144px -72px}
+.piece-wn{background-position:-216px -72px}
+.piece-wb{background-position:-288px -72px}
+.piece-wp{background-position:-360px -72px}
 .file-labels,.rank-labels{display:flex;font-size:11px;opacity:.7;font-weight:bold}
 .file-labels{width:640px;justify-content:space-around;padding:2px 0}
 .rank-labels{flex-direction:column;position:absolute;left:-18px;top:0;height:640px;justify-content:space-around}
@@ -121,11 +144,9 @@ h1{font-size:1.8rem;letter-spacing:3px;margin-bottom:6px;text-shadow:1px 1px 4px
 
 <script>
 // ─── Constants ───────────────────────────────────────────────────────────────
-const PIECES = {
-  wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',
-  bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'
-};
 const PIECE_VAL = {p:100,n:320,b:330,r:500,q:900,k:20000};
+// Sprite col index: q=0 k=1 r=2 n=3 b=4 p=5
+const SPRITE_COL = {q:0,k:1,r:2,n:3,b:4,p:5};
 
 // Positional tables (indexed [row][col] from black's view; flip row for white)
 const POS = {
@@ -440,9 +461,14 @@ function updateInfo(){
       :(state.turn==='w'?'Weiß':'Schwarz')+' ist am Zug';
     el.textContent=who;
   }
-  const sym={p:'♟',r:'♜',n:'♞',b:'♝',q:'♛',k:'♚'};
-  document.getElementById('captured-black').textContent=state.captured.w.map(t=>sym[t]).join('');
-  document.getElementById('captured-white').textContent=state.captured.b.map(t=>sym[t]).join('');
+  function capHtml(pieces,color){
+    return pieces.map(t=>{
+      const col=SPRITE_COL[t];const row=color==='b'?0:1;
+      return `<div class="cap-piece" style="background-position:-${col*28}px -${row*28}px"></div>`;
+    }).join('');
+  }
+  document.getElementById('captured-black').innerHTML=capHtml(state.captured.w,'b');
+  document.getElementById('captured-white').innerHTML=capHtml(state.captured.b,'w');
 }
 
 function renderBoard(){
@@ -456,7 +482,7 @@ function renderBoard(){
     const p=board[r][c];
     if(p&&p.t==='k'&&state.status==='check'&&p.c===state.turn)cell.classList.add('check-king');
     if(lmSet.has(r+','+c))cell.classList.add(board[r][c]?'capture-ring':'dot');
-    if(p){const sp=document.createElement('span');sp.textContent=PIECES[p.c+p.t];sp.className='piece-'+p.c;cell.appendChild(sp);}
+    if(p){const pd=document.createElement('div');pd.className='piece piece-'+p.c+p.t;cell.appendChild(pd);}
     cell.addEventListener('click',()=>handleClick(r,c));
     el.appendChild(cell);
   }
