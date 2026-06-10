@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Schach</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:sans-serif;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100vh;
+  background:radial-gradient(ellipse at center,#5c3010 0%,#2a1200 100%);
+  color:#f0d9b5;
+  padding:20px;
+}
+h1{font-size:1.8rem;letter-spacing:3px;margin-bottom:8px;text-shadow:1px 1px 4px #000}
+#info-bar{font-size:1.1rem;margin-bottom:8px;height:1.4rem;text-align:center}
+#info-bar.check{color:#ff6b6b;font-weight:bold}
+.captured-row{
+  min-height:32px;font-size:22px;letter-spacing:2px;
+  margin:4px 0;text-align:center;width:640px;
+}
+#board-wrapper{
+  border:10px solid #3d1a00;
+  border-radius:4px;
+  box-shadow:0 0 30px #0008,inset 0 0 8px #0006;
+}
+#board{
+  display:grid;
+  grid-template-columns:repeat(8,80px);
+  grid-template-rows:repeat(8,80px);
+}
+.cell{
+  width:80px;height:80px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:58px;
+  cursor:pointer;
+  position:relative;
+  user-select:none;
+}
+.cell.light{background:#f0d9b5}
+.cell.dark{background:#b58863}
+.cell.selected{background:#f6f669 !important}
+.cell.check-king{background:#ff4444 !important}
+.cell.last-move{filter:brightness(1.25)}
+.dot::after{
+  content:'';
+  position:absolute;
+  width:26px;height:26px;
+  background:rgba(0,0,0,0.25);
+  border-radius:50%;
+  pointer-events:none;
+}
+.capture-ring::after{
+  content:'';
+  position:absolute;
+  width:76px;height:76px;
+  border-radius:50%;
+  border:6px solid rgba(0,0,0,0.25);
+  pointer-events:none;
+}
+.piece-w{color:#fff;text-shadow:0 0 3px #000,0 0 6px #000}
+.piece-b{color:#1a1a1a;text-shadow:0 0 3px #fff8,0 0 2px #fff4}
+#coords-col{
+  position:absolute;left:2px;top:2px;
+  font-size:10px;font-weight:bold;opacity:0.6;
+}
+.coord-label{font-size:11px;font-weight:bold;opacity:.55;pointer-events:none}
+
+#promotion-modal{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.7);
+  align-items:center;justify-content:center;
+  z-index:100;
+}
+#promotion-modal.active{display:flex}
+#promotion-box{
+  background:#3d1a00;border:3px solid #f0d9b5;border-radius:10px;
+  padding:20px;text-align:center;
+}
+#promotion-box p{margin-bottom:12px;font-size:1rem}
+#promotion-box button{
+  font-size:48px;background:none;border:2px solid transparent;
+  border-radius:6px;cursor:pointer;padding:4px 10px;margin:4px;
+  transition:border-color .15s;
+}
+#promotion-box button:hover{border-color:#f0d9b5}
+
+#restart{
+  margin-top:12px;padding:.5rem 2rem;font-size:1rem;
+  background:#8b4513;color:#f0d9b5;border:2px solid #f0d9b5;
+  border-radius:6px;cursor:pointer;transition:background .15s;
+}
+#restart:hover{background:#a0522d}
+
+#coords-wrap{position:relative}
+.file-labels,.rank-labels{display:flex;font-size:11px;opacity:.7;font-weight:bold}
+.file-labels{width:640px;justify-content:space-around;padding:2px 0}
+.rank-labels{flex-direction:column;position:absolute;left:-18px;top:0;height:640px;justify-content:space-around}
+</style>
+</head>
+<body>
+<h1>Schach</h1>
+<div id="info-bar">Weiß ist am Zug</div>
+<div class="captured-row" id="captured-black"></div>
+<div style="position:relative">
+  <div class="rank-labels" id="rank-labels"></div>
+  <div id="board-wrapper"><div id="board"></div></div>
+</div>
+<div class="file-labels" id="file-labels"></div>
+<div class="captured-row" id="captured-white"></div>
+<button id="restart">Neustart</button>
+
+<div id="promotion-modal">
+  <div id="promotion-box">
+    <p>Bauer umwandeln:</p>
+    <div id="promotion-choices"></div>
+  </div>
+</div>
+
+<script>
+const PIECES = {
+  wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',
+  bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'
+};
+
+let board, state;
+
+function newBoard(){
+  const b = Array.from({length:8},()=>Array(8).fill(null));
+  const order = ['r','n','b','q','k','b','n','r'];
+  for(let c=0;c<8;c++){
+    b[0][c]={t:order[c],c:'b'};
+    b[1][c]={t:'p',c:'b'};
+    b[6][c]={t:'p',c:'w'};
+    b[7][c]={t:order[c],c:'w'};
+  }
+  return b;
+}
+
+function initGame(){
+  board = newBoard();
+  state = {
+    turn:'w',
+    selected:null,
+    legalMoves:[],
+    enPassant:null,
+    castling:{wK:true,wQ:true,bK:true,bQ:true},
+    status:'playing',
+    promotion:null,
+    captured:{w:[],b:[]},
+    lastMove:null
+  };
+  renderBoard();
+  updateInfo();
+}
+
+function cloneBoard(b){return b.map(r=>r.map(c=>c?{...c}:null))}
+
+function inBounds(r,c){return r>=0&&r<8&&c>=0&&c<8}
+
+function getRawMoves(b,r,c,st){
+  const p=b[r][c];
+  if(!p)return[];
+  const moves=[];
+  const add=(nr,nc)=>{if(inBounds(nr,nc))moves.push({r:nr,c:nc})};
+  const slide=(dr,dc)=>{
+    let nr=r+dr,nc=c+dc;
+    while(inBounds(nr,nc)){
+      if(b[nr][nc]){if(b[nr][nc].c!==p.c)moves.push({r:nr,c:nc});break;}
+      moves.push({r:nr,c:nc});nr+=dr;nc+=dc;
+    }
+  };
+  if(p.t==='p'){
+    const dir=p.c==='w'?-1:1;
+    const startRow=p.c==='w'?6:1;
+    if(inBounds(r+dir,c)&&!b[r+dir][c]){
+      add(r+dir,c);
+      if(r===startRow&&!b[r+2*dir][c])add(r+2*dir,c);
+    }
+    for(const dc of[-1,1]){
+      if(inBounds(r+dir,c+dc)){
+        if(b[r+dir][c+dc]&&b[r+dir][c+dc].c!==p.c)add(r+dir,c+dc);
+        if(st.enPassant&&st.enPassant.r===r+dir&&st.enPassant.c===c+dc)add(r+dir,c+dc);
+      }
+    }
+  } else if(p.t==='n'){
+    for(const[dr,dc] of[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]){
+      const nr=r+dr,nc=c+dc;
+      if(inBounds(nr,nc)&&(!b[nr][nc]||b[nr][nc].c!==p.c))add(nr,nc);
+    }
+  } else if(p.t==='b'){
+    for(const[dr,dc] of[[-1,-1],[-1,1],[1,-1],[1,1]])slide(dr,dc);
+  } else if(p.t==='r'){
+    for(const[dr,dc] of[[-1,0],[1,0],[0,-1],[0,1]])slide(dr,dc);
+  } else if(p.t==='q'){
+    for(const[dr,dc] of[[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]])slide(dr,dc);
+  } else if(p.t==='k'){
+    for(const[dr,dc] of[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]]){
+      const nr=r+dr,nc=c+dc;
+      if(inBounds(nr,nc)&&(!b[nr][nc]||b[nr][nc].c!==p.c))add(nr,nc);
+    }
+    // Rochade
+    const row=p.c==='w'?7:0;
+    if(r===row&&c===4){
+      if(p.c==='w'&&st.castling.wK&&!b[row][5]&&!b[row][6]&&
+         !isAttackedOn(b,row,4,p.c==='w'?'b':'w')&&!isAttackedOn(b,row,5,p.c==='w'?'b':'w')&&!isAttackedOn(b,row,6,p.c==='w'?'b':'w'))
+        add(row,6);
+      if(p.c==='w'&&st.castling.wQ&&!b[row][3]&&!b[row][2]&&!b[row][1]&&
+         !isAttackedOn(b,row,4,p.c==='w'?'b':'w')&&!isAttackedOn(b,row,3,p.c==='w'?'b':'w')&&!isAttackedOn(b,row,2,p.c==='w'?'b':'w'))
+        add(row,2);
+      if(p.c==='b'&&st.castling.bK&&!b[row][5]&&!b[row][6]&&
+         !isAttackedOn(b,row,4,'w')&&!isAttackedOn(b,row,5,'w')&&!isAttackedOn(b,row,6,'w'))
+        add(row,6);
+      if(p.c==='b'&&st.castling.bQ&&!b[row][3]&&!b[row][2]&&!b[row][1]&&
+         !isAttackedOn(b,row,4,'w')&&!isAttackedOn(b,row,3,'w')&&!isAttackedOn(b,row,2,'w'))
+        add(row,2);
+    }
+  }
+  return moves;
+}
+
+function isAttackedOn(b,r,c,byColor){
+  for(let rr=0;rr<8;rr++)for(let cc=0;cc<8;cc++){
+    const p=b[rr][cc];
+    if(!p||p.c!==byColor)continue;
+    const fakeState={enPassant:null,castling:{wK:false,wQ:false,bK:false,bQ:false}};
+    const moves=getRawMoves(b,rr,cc,fakeState);
+    if(moves.some(m=>m.r===r&&m.c===c))return true;
+  }
+  return false;
+}
+
+function isInCheck(b,color){
+  let kr=-1,kc=-1;
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++)
+    if(b[r][c]&&b[r][c].t==='k'&&b[r][c].c===color){kr=r;kc=c;}
+  return isAttackedOn(b,kr,kc,color==='w'?'b':'w');
+}
+
+function getLegalMoves(r,c){
+  const moves=getRawMoves(board,r,c,state);
+  return moves.filter(m=>{
+    const nb=cloneBoard(board);
+    applyMove(nb,r,c,m.r,m.c,state);
+    return !isInCheck(nb,board[r][c].c);
+  });
+}
+
+function applyMove(b,fr,fc,tr,tc,st){
+  const p=b[fr][fc];
+  // en passant capture
+  if(p.t==='p'&&fc!==tc&&!b[tr][tc]){
+    b[fr][tc]=null;
+  }
+  // castling rook
+  if(p.t==='k'&&Math.abs(tc-fc)===2){
+    const row=fr;
+    if(tc===6){b[row][5]=b[row][7];b[row][7]=null;}
+    else{b[row][3]=b[row][0];b[row][0]=null;}
+  }
+  b[tr][tc]=b[fr][fc];
+  b[fr][fc]=null;
+}
+
+function makeMove(fr,fc,tr,tc){
+  const p=board[fr][fc];
+  const captured=board[tr][tc];
+
+  // en passant capture piece
+  let epCapture=null;
+  if(p.t==='p'&&fc!==tc&&!board[tr][tc]){
+    epCapture=board[fr][tc];
+    board[fr][tc]=null;
+  }
+
+  // castling rook move
+  if(p.t==='k'&&Math.abs(tc-fc)===2){
+    const row=fr;
+    if(tc===6){board[row][5]=board[row][7];board[row][7]=null;}
+    else{board[row][3]=board[row][0];board[row][0]=null;}
+  }
+
+  // update castling rights
+  if(p.t==='k'){
+    if(p.c==='w'){state.castling.wK=false;state.castling.wQ=false;}
+    else{state.castling.bK=false;state.castling.bQ=false;}
+  }
+  if(p.t==='r'){
+    if(fr===7&&fc===7)state.castling.wK=false;
+    if(fr===7&&fc===0)state.castling.wQ=false;
+    if(fr===0&&fc===7)state.castling.bK=false;
+    if(fr===0&&fc===0)state.castling.bQ=false;
+  }
+
+  // en passant target
+  state.enPassant = (p.t==='p'&&Math.abs(tr-fr)===2)
+    ? {r:(fr+tr)/2,c:fc} : null;
+
+  board[tr][tc]=p;
+  board[fr][fc]=null;
+
+  const cap = captured || epCapture;
+  if(cap) state.captured[p.c].push(cap.t);
+
+  state.lastMove={fr,fc,tr,tc};
+
+  // pawn promotion
+  if(p.t==='p'&&(tr===0||tr===7)){
+    state.promotion={r:tr,c:tc,color:p.c};
+    showPromotion(p.c);
+    return;
+  }
+
+  afterMove();
+}
+
+function afterMove(){
+  state.selected=null;
+  state.legalMoves=[];
+  state.turn=state.turn==='w'?'b':'w';
+  const opp=state.turn;
+  const inChk=isInCheck(board,opp);
+  const hasLegal=hasAnyLegal(opp);
+  if(!hasLegal){
+    state.status=inChk?'checkmate':'stalemate';
+  } else {
+    state.status=inChk?'check':'playing';
+  }
+  renderBoard();
+  updateInfo();
+}
+
+function hasAnyLegal(color){
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    if(board[r][c]&&board[r][c].c===color){
+      if(getLegalMovesFor(r,c,color).length>0)return true;
+    }
+  }
+  return false;
+}
+
+function getLegalMovesFor(r,c,color){
+  const moves=getRawMoves(board,r,c,state);
+  return moves.filter(m=>{
+    const nb=cloneBoard(board);
+    applyMove(nb,r,c,m.r,m.c,state);
+    return !isInCheck(nb,color);
+  });
+}
+
+function showPromotion(color){
+  const types = color==='w'
+    ? [{t:'q',s:'♕'},{t:'r',s:'♖'},{t:'b',s:'♗'},{t:'n',s:'♘'}]
+    : [{t:'q',s:'♛'},{t:'r',s:'♜'},{t:'b',s:'♝'},{t:'n',s:'♞'}];
+  const box=document.getElementById('promotion-choices');
+  box.innerHTML='';
+  types.forEach(({t,s})=>{
+    const btn=document.createElement('button');
+    btn.textContent=s;
+    btn.style.color=color==='w'?'#fff':'#1a1a1a';
+    btn.style.textShadow=color==='w'?'0 0 4px #000':'0 0 4px #fff';
+    btn.onclick=()=>{
+      const {r,c,color:clr}=state.promotion;
+      board[r][c]={t,c:clr};
+      state.promotion=null;
+      document.getElementById('promotion-modal').classList.remove('active');
+      afterMove();
+    };
+    box.appendChild(btn);
+  });
+  document.getElementById('promotion-modal').classList.add('active');
+}
+
+function handleClick(r,c){
+  if(state.promotion)return;
+  if(['checkmate','stalemate'].includes(state.status))return;
+
+  const isLegal=state.legalMoves.some(m=>m.r===r&&m.c===c);
+  if(isLegal){
+    makeMove(state.selected.r,state.selected.c,r,c);
+    return;
+  }
+  const p=board[r][c];
+  if(p&&p.c===state.turn){
+    state.selected={r,c};
+    state.legalMoves=getLegalMoves(r,c);
+  } else {
+    state.selected=null;
+    state.legalMoves=[];
+  }
+  renderBoard();
+}
+
+function updateInfo(){
+  const el=document.getElementById('info-bar');
+  el.className='';
+  if(state.status==='checkmate'){
+    const winner=state.turn==='w'?'Schwarz':'Weiß';
+    el.textContent=`Schachmatt! ${winner} gewinnt!`;
+    el.className='check';
+  } else if(state.status==='stalemate'){
+    el.textContent='Patt — Unentschieden!';
+  } else if(state.status==='check'){
+    const cur=state.turn==='w'?'Weiß':'Schwarz';
+    el.textContent=`${cur} steht im Schach!`;
+    el.className='check';
+  } else {
+    el.textContent=`${state.turn==='w'?'Weiß':'Schwarz'} ist am Zug`;
+  }
+
+  const capSymbols={p:'♟',r:'♜',n:'♞',b:'♝',q:'♛',k:'♚'};
+  document.getElementById('captured-black').textContent=
+    state.captured.w.map(t=>capSymbols[t]).join('');
+  document.getElementById('captured-white').textContent=
+    state.captured.b.map(t=>capSymbols[t]).join('');
+}
+
+function renderBoard(){
+  const boardEl=document.getElementById('board');
+  boardEl.innerHTML='';
+  const lmSet=new Set(state.legalMoves.map(m=>m.r+','+m.c));
+  for(let r=0;r<8;r++){
+    for(let c=0;c<8;c++){
+      const cell=document.createElement('div');
+      cell.className='cell '+((r+c)%2===0?'light':'dark');
+      cell.dataset.r=r;cell.dataset.c=c;
+
+      // last move highlight
+      if(state.lastMove){
+        const lm=state.lastMove;
+        if((r===lm.fr&&c===lm.fc)||(r===lm.tr&&c===lm.tc))
+          cell.classList.add('last-move');
+      }
+
+      // selected
+      if(state.selected&&state.selected.r===r&&state.selected.c===c)
+        cell.classList.add('selected');
+
+      // king in check
+      const p=board[r][c];
+      if(p&&p.t==='k'&&state.status!=='playing'&&state.status!=='stalemate'&&p.c===state.turn)
+        cell.classList.add('check-king');
+
+      // legal move indicators
+      if(lmSet.has(r+','+c)){
+        cell.classList.add(board[r][c]?'capture-ring':'dot');
+      }
+
+      // piece
+      if(p){
+        const span=document.createElement('span');
+        span.textContent=PIECES[p.c+p.t];
+        span.className='piece-'+p.c;
+        cell.appendChild(span);
+      }
+
+      cell.addEventListener('click',()=>handleClick(r,c));
+      boardEl.appendChild(cell);
+    }
+  }
+}
+
+function buildLabels(){
+  const files=['a','b','c','d','e','f','g','h'];
+  const fl=document.getElementById('file-labels');
+  files.forEach(f=>{const s=document.createElement('span');s.textContent=f;fl.appendChild(s);});
+  const rl=document.getElementById('rank-labels');
+  for(let i=8;i>=1;i--){const s=document.createElement('span');s.textContent=i;rl.appendChild(s);}
+}
+
+document.getElementById('restart').addEventListener('click',initGame);
+buildLabels();
+initGame();
+</script>
+</body>
+</html>
